@@ -1,6 +1,7 @@
 package RbSE.mapper;
 
 import RbSE.annotations.*;
+import RbSE.exceptions.SvgExportException;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -31,7 +32,13 @@ public class SvgExporter {
             for (Field field : fields) {
                 field.setAccessible(true);
                 if(field.isAnnotationPresent(SvgElement.class)) {
-                    sb.append(childSvg(obj.getClass().getResource(field.getName())));
+                    if(field.get(obj) instanceof List<?>) {
+                        for(Object o : (List<?>) field.get(obj)) {
+                            sb.append(childSvg(o));
+                        }
+                    } else {
+                        sb.append(childSvg(obj.getClass().getResource(field.getName())));
+                    }
                 } else if (!field.isAnnotationPresent(SvgIgnore.class) && !field.isAnnotationPresent(SvgTextContent.class) && !field.isAnnotationPresent(SvgIncludeNonNull.class)) {
                     Object value = field.get(obj);
                     if(value != null) {
@@ -53,6 +60,8 @@ public class SvgExporter {
             if(!isTextElement) {
                 sb.append("/>\n");
             }
+        } else {
+            throw new SvgExportException(obj.getClass() + " is not annotated with @SvgElement");
         }
 
         sb.append("</svg>");
@@ -93,15 +102,17 @@ public class SvgExporter {
                     }
                 } else if(field.isAnnotationPresent(SvgTextContent.class)) {
                     sb.append(">");
-                    Object value = obj.getClass().getResource(field.getName());
                     SvgAttribute svgAttribute = field.getAnnotation(SvgAttribute.class);
-                    sb.append(svgAttribute.value());
-                    sb.append("</").append(annotation.tagName()).append(">");
+                    Object value = field.get(obj);
+                    sb.append(value);
+                    sb.append("</").append(annotation.tagName()).append(">\n");
                 }
             }
             if(!isTextElement) {
                 sb.append("/>\n");
             }
+        } else {
+            throw new SvgExportException(obj.getClass() + " is not annotated with @SvgElement");
         }
 
         return sb.toString();

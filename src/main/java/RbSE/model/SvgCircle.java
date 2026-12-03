@@ -2,6 +2,7 @@ package RbSE.model;
 
 import RbSE.annotations.SvgAttribute;
 import RbSE.annotations.SvgElement;
+import RbSE.annotations.SvgIgnore;
 import lombok.Builder;
 import lombok.Data;
 
@@ -28,5 +29,6 @@ public class SvgCircle {
     @SvgAttribute(value = "strokeWidth")
     private Integer strokeWidth;
 
+    @SvgIgnore
     private String editorNote;
 }
